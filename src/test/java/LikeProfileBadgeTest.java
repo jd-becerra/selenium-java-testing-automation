@@ -40,7 +40,7 @@ public class LikeProfileBadgeTest extends BaseTest{
         int newLikeCount = badgesSection.likeBadge(badgeButton);
         Assert.assertNotEquals(initialLikeCount, newLikeCount);
 
-        // Cleanup: click on like button again to remove like:
+        // Cleanup: click on like button again to remove like
         badgesSection.clickOnLikeButton(badgeButton);
     }
 }
