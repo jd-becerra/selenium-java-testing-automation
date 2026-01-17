@@ -11,8 +11,10 @@ public class GiveBadgeTest extends BaseTest{
     }
 
     @Test
-    public void testGiveBadge() {
+    public void test() {
         HomePage page = new HomePage(driver);
+        Assert.assertNotNull(page);
+
         page.open();
 
         GiveBadgeSection badgeSection = page.openGiveBadgeSection();

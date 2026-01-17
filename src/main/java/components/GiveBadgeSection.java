@@ -2,40 +2,29 @@ package components;
 
 import org.openqa.selenium.*;
 import org.openqa.selenium.interactions.Actions;
-import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.FluentWait;
-import org.openqa.selenium.support.ui.WebDriverWait;
+import utils.ShadowDOMUtils;
 
 import java.time.Duration;
 
 public class GiveBadgeSection {
     private final WebDriver driver;
-    private final FluentWait<SearchContext> rootWait;
-
+    private final SearchContext root;
+    private final ShadowDOMUtils shadowUtils = new ShadowDOMUtils(); 
+    
     // Locators
-    private final By addPersonInput = By.cssSelector("input[placeholder='Add person']");
-    private final By searchInput = By.cssSelector("div.uui-input-box > input.uui-input");
-    private final By commentField = By.id("heroesGiveBadgeCommentField");
-    private final By personSelector = By.className("data-picker-cell");
-    private final By submitButton = By.className("uui-button-box");
+    private final By addPersonLocator = By.cssSelector("input[placeholder='Add person']");
+    private final By searchInputLocator = By.cssSelector("div.uui-input-box > input.uui-input");
+    private final By commentFieldLocator = By.id("heroesGiveBadgeCommentField");
+    private final By personSelectorLocator = By.className("data-picker-cell");
+    private final By submitButtonLocator = By.className("uui-button-box");
 
     public GiveBadgeSection(WebDriver driver, SearchContext root) {
         this.driver = driver;
+        this.root = root;
 
-        this.rootWait = new FluentWait<>(root)
-            .withTimeout(Duration.ofSeconds(10))
-            .pollingEvery(Duration.ofMillis(250))
-            .ignoring(NoSuchElementException.class);
-
-        By shadowRoot = By.className("GiveBadge_badgeLibraryWindow__gV4xl");
-        waitElementInShadowRoot(shadowRoot);
-    }
-
-    private WebElement waitElementInShadowRoot(By locator) {
-        return rootWait.until(ctx -> {
-            WebElement el = ctx.findElement(locator);
-            return el.isDisplayed() ? el : null;
-        });
+        By shadowRootLocator = By.className("GiveBadge_badgeLibraryWindow__gV4xl");
+        shadowUtils.waitForShadowElement(root, shadowRootLocator);
     }
 
     /**
@@ -43,31 +32,48 @@ public class GiveBadgeSection {
      * @param altText Alternative text found in HTML tag
      */
     public void selectBadgeByAltText(String altText) {
-        WebElement badge = waitElementInShadowRoot(By.cssSelector("img[data-testid='cy-badge'][alt='" + altText + "']"));
+        WebElement badge = shadowUtils.waitForShadowElement(
+            root,
+            By.cssSelector("img[data-testid='cy-badge'][alt='" + altText + "']")
+        );
         badge.click();
     }
 
     public void selectFirstBadgeFound() {
-        WebElement badge = waitElementInShadowRoot(By.cssSelector("img[data-testid='cy-badge']"));
+        WebElement badge = shadowUtils.waitForShadowElement(
+            root,
+            By.cssSelector("img[data-testid='cy-badge']")
+        );
         badge.click();
     }
 
     public void addPerson(String personName) {
-        WebElement input = waitElementInShadowRoot(addPersonInput);
+        WebElement input = shadowUtils.waitForShadowElement(
+            root,
+            addPersonLocator
+        );
 
         ((JavascriptExecutor) driver).
             executeScript("arguments[0].click();", input);
 
-        WebElement search = waitElementInShadowRoot(searchInput);
+        WebElement search = shadowUtils.waitForShadowElement(
+            root,
+            searchInputLocator
+        );
         new Actions(driver)
             .moveToElement(search)
             .sendKeys(personName)
             .perform();
 
-        WebElement checkbox = rootWait
+        // Since there are many checkboxes, we need a custom case to wait
+        // and check every time for one that contains the person's name.
+        WebElement checkbox = new FluentWait<>(root)
+            .withTimeout(Duration.ofSeconds(10))
+            .pollingEvery(Duration.ofMillis(250))
+            .ignoring(NoSuchElementException.class)
             .ignoring(StaleElementReferenceException.class)
             .until(ctx -> {
-                for (WebElement cell : ctx.findElements(personSelector)) {
+                for (WebElement cell : ctx.findElements(personSelectorLocator)) {
                     if (cell.getText().contains(personName)) {
                         return cell.findElement(By.cssSelector("input[type='checkbox']"));
                     }
@@ -79,7 +85,10 @@ public class GiveBadgeSection {
     }
 
     public void enterComment(String text) {
-        WebElement textArea = waitElementInShadowRoot(commentField);
+        WebElement textArea = shadowUtils.waitForShadowElement(
+            root,
+            commentFieldLocator
+        );
         ((JavascriptExecutor) driver).executeScript("arguments[0].click();", textArea);
 
         new Actions(driver)
@@ -90,7 +99,10 @@ public class GiveBadgeSection {
     }
 
     public void submitBadge() {
-        WebElement button = waitElementInShadowRoot(submitButton);
+        WebElement button = shadowUtils.waitForShadowElement(
+            root,
+            submitButtonLocator
+        );
         ((JavascriptExecutor) driver).executeScript("arguments[0].click();", button);
     }
 }

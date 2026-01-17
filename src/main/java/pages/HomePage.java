@@ -3,9 +3,6 @@ package pages;
 import components.GiveBadgeSection;
 import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.FluentWait;
-
-import java.time.Duration;
 
 /**
  * Home Page is the initial page opened when entering the Heroes section.
@@ -15,11 +12,11 @@ import java.time.Duration;
  */
 public class HomePage extends AbstractPage{
     private static final String URL = "https://next.telescope.epam.com/heroes";
+    private SearchContext root;
 
     // Locators
-    private final By giveBadgeButton = By.cssSelector("button.uui-badge");
-    private final By showFiltersButton = By.id("heroesWallFilter");
-    private final By root = By.cssSelector("._remoteWidgetPage_eorqx_1");
+    private final By giveBadgeButtonLocator = By.cssSelector("button.uui-badge");
+    private final By rootLocator = By.cssSelector("._remoteWidgetPage_eorqx_1");
 
     public HomePage(WebDriver driver) {
         super(driver, URL);
@@ -30,8 +27,9 @@ public class HomePage extends AbstractPage{
         wait.until(ExpectedConditions.urlContains("/heroes/?suggestednews=true"));
 
         wait.until(
-            ExpectedConditions.visibilityOfElementLocated(root)
+            ExpectedConditions.visibilityOfElementLocated(rootLocator)
         );
+        this.root = driver.findElement(rootLocator).getShadowRoot();
     }
 
     /**
@@ -39,12 +37,10 @@ public class HomePage extends AbstractPage{
      * @return Badge section opened when clicking button
      */
     public GiveBadgeSection openGiveBadgeSection() {
-        SearchContext shadowRoot = driver.findElement(root).getShadowRoot();
-
-        WebElement openButton = shadowRoot.findElement(giveBadgeButton);
+        WebElement openButton = root.findElement(giveBadgeButtonLocator);
         wait.until(ExpectedConditions.elementToBeClickable(openButton));
         openButton.click();
 
-        return new GiveBadgeSection(driver, shadowRoot);
+        return new GiveBadgeSection(driver, root);
     }
 }

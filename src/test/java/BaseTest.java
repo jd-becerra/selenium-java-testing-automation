@@ -9,7 +9,7 @@ public class BaseTest {
         this.driver = driver;
     }
 
-    @AfterClass
+    @AfterTest
     private void closePage() {
         this.driver.quit();
     }
