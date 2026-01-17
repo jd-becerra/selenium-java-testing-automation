@@ -17,7 +17,7 @@ public class GiveBadgeSection {
     private final By searchInputLocator = By.cssSelector("div.uui-input-box > input.uui-input");
     private final By commentFieldLocator = By.id("heroesGiveBadgeCommentField");
     private final By personSelectorLocator = By.className("data-picker-cell");
-    private final By submitButtonLocator = By.className("uui-button-box");
+    private final By submitButtonLocator = By.className("GiveBadge_sendButton__lz5aQ");
 
     public GiveBadgeSection(WebDriver driver, SearchContext root) {
         this.driver = driver;
@@ -103,6 +103,9 @@ public class GiveBadgeSection {
             root,
             submitButtonLocator
         );
-        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", button);
+        new Actions(driver)
+            .moveToElement(button)
+            .click()
+            .perform();
     }
 }

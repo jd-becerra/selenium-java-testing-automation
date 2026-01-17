@@ -68,6 +68,7 @@ public class ProfileBadgesSection {
     }
 
     public int getLikeCountOrZero(WebElement button) {
+        // A like counter might not exist if no one has liked the badge
         List<WebElement> likeCounters = shadowUtils.waitForShadowElementsOrEmpty(
             root,
             By.cssSelector(".LikeButton_likesCount__O55Cv")

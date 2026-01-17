@@ -23,6 +23,7 @@ public class LikeProfileBadgeTest extends BaseTest{
         page.open();
 
         ProfileBadgesSection badgesSection = page.goToBadgeSection();
+        Assert.assertNotNull(badgesSection);
 
         List<WebElement> availableBadges = badgesSection.getAvailableBadges();
         Assert.assertNotNull(availableBadges);
