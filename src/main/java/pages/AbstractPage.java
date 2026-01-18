@@ -8,7 +8,9 @@ import java.time.Duration;
 
 /**
  * Base class for all Page Objects in this task.
+ *
  * Handles basic loading page functionality.
+ *
  * Child classes must implement {@link #waitForPageToLoad()}
  *      to define the conditions to meet before interacting with the page.
  */
@@ -19,6 +21,7 @@ public abstract class AbstractPage {
     private final String url;
 
     /**
+     * Constructor
      *
      * @param driver WebDriver instance (can be any kind of WebDriver)
      * @param url Page URL

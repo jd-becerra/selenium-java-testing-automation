@@ -7,6 +7,12 @@ import utils.ShadowDOMUtils;
 
 import java.time.Duration;
 
+/**
+ * Component class that models the "Give Badge" section of the application.
+ *
+ * This class encapsulates all interactions related to selecting a badge,
+ * choosing a recipient, entering a comment, and submitting the badge.
+ */
 public class GiveBadgeSection {
     private final WebDriver driver;
     private final SearchContext root;
@@ -19,6 +25,15 @@ public class GiveBadgeSection {
     private final By personSelectorLocator = By.className("data-picker-cell");
     private final By submitButtonLocator = By.className("GiveBadge_sendButton__lz5aQ");
 
+    /**
+     * Creates a new GiveBadgeSection component.
+     *
+     * The constructor waits for the main shadow container of the section
+     * to be present before allowing further interactions.
+     *
+     * @param driver WebDriver instance used for actions and JavaScript execution
+     * @param root   the shadow root or parent SearchContext of this section
+     */
     public GiveBadgeSection(WebDriver driver, SearchContext root) {
         this.driver = driver;
         this.root = root;
@@ -29,6 +44,7 @@ public class GiveBadgeSection {
 
     /**
      * Find a badge using their alt value and click on it.
+     *
      * @param altText Alternative text found in HTML tag
      */
     public void selectBadgeByAltText(String altText) {
@@ -39,6 +55,9 @@ public class GiveBadgeSection {
         badge.click();
     }
 
+    /**
+     * Selects the first available badge found in the badge list.
+     */
     public void selectFirstBadgeFound() {
         WebElement badge = shadowUtils.waitForShadowElement(
             root,
@@ -47,6 +66,14 @@ public class GiveBadgeSection {
         badge.click();
     }
 
+    /**
+     * Adds a person as a badge recipient by name.
+     *
+     * This method types the provided name into the search field,
+     * waits for matching results, and selects the corresponding checkbox.
+     *
+     * @param personName name of the person to select
+     */
     public void addPerson(String personName) {
         WebElement input = shadowUtils.waitForShadowElement(
             root,
@@ -84,6 +111,11 @@ public class GiveBadgeSection {
         ((JavascriptExecutor) driver).executeScript("arguments[0].click();", checkbox);
     }
 
+    /**
+     * Enters a comment in the badge comment field.
+     *
+     * @param text comment text to enter
+     */
     public void enterComment(String text) {
         WebElement textArea = shadowUtils.waitForShadowElement(
             root,
@@ -98,6 +130,12 @@ public class GiveBadgeSection {
             .perform();
     }
 
+
+    /**
+     * Submits the badge by clicking the send button.
+     *
+     * The sender will receive the badge, so use this with moderation.
+     */
     public void submitBadge() {
         WebElement button = shadowUtils.waitForShadowElement(
             root,

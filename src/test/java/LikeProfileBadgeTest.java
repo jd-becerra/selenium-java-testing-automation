@@ -9,8 +9,21 @@ import pages.ProfilePage;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Test: Select a badge in My Profile History and click the first like button available.
+ * Preconditions:
+ *      - Chrome Browser available in device.
+ *      - Device is logged into an EPAM account.
+ * Flow:
+ *      1. Enter "My Profile" page.
+ *      2. Enter "Badges" section.
+ *      3. Check available badges.
+ *      4. Select a badge.
+ *      5. Click first like button available in badge.
+ *      6. Check that the button and like counter change accordingly.
+ *      7. Optional: Click on like button again to change it back to initial state.
+ */
 public class LikeProfileBadgeTest extends BaseTest{
-
     public LikeProfileBadgeTest() {
         super(new ChromeDriver());
     }

@@ -4,14 +4,18 @@ import components.ProfileBadgesSection;
 import components.ProfileHistorySection;
 import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.FluentWait;
 import utils.ShadowDOMUtils;
 
-import java.time.Duration;
 import java.util.List;
-import java.util.Objects;
 
-public class ProfilePage extends AbstractPage{
+
+/**
+ * Page object that models the user profile page.
+ *
+ * This page provides access to profile-related sections such as
+ * Badges and History, and handles navigation between them.
+ */
+public class ProfilePage extends AbstractPage {
     private static final String URL = "https://next.telescope.epam.com/heroes/profile";
     private SearchContext root;
     private final ShadowDOMUtils shadowUtils = new ShadowDOMUtils();
@@ -20,10 +24,21 @@ public class ProfilePage extends AbstractPage{
     private final By rootLocator = By.cssSelector("._remoteWidgetPage_eorqx_1");
     private final By profileButtonsLocator = By.cssSelector(".Profile_buttonsRow__rlMFo");
 
+    /**
+     * Creates a new ProfilePage instance and navigates to the profile URL.
+     *
+     * @param driver WebDriver instance used for browser interactions
+     */
     public ProfilePage(WebDriver driver) {
         super(driver, URL);
     }
 
+    /**
+     * Waits for the profile page to load and initializes the shadow root.
+     * <p>
+     * The page is considered loaded when the expected URL is reached
+     * and the main profile controls are visible.
+     */
     @Override
     protected void waitForPageToLoad() {
         wait.until(ExpectedConditions.urlContains("heroes/profile/"));
@@ -42,6 +57,15 @@ public class ProfilePage extends AbstractPage{
         );
     }
 
+    /**
+     * Retrieves a profile navigation button by its visible text.
+     * <p>
+     * Supported buttons are: Badges and History.
+     *
+     * @param buttonText text displayed on the button
+     * @return the matching button, or null if not found
+     * @throws IllegalArgumentException if the button text is not supported
+     */
     public WebElement getProfileButton(String buttonText) {
         if (!buttonText.equals("Badges") && !buttonText.equals("History"))
             throw new IllegalArgumentException("Invalid button text");
@@ -57,6 +81,11 @@ public class ProfilePage extends AbstractPage{
         return null;
     }
 
+    /**
+     * Navigates to the Badges section of the profile.
+     *
+     * @return a {@link ProfileBadgesSection} component
+     */
     public ProfileBadgesSection goToBadgeSection() {
         WebElement badgesButton = getProfileButton("Badges");
         badgesButton.click();
@@ -64,6 +93,11 @@ public class ProfilePage extends AbstractPage{
         return new ProfileBadgesSection(driver, root);
     }
 
+    /**
+     * Navigates to the History section of the profile.
+     *
+     * @return a {@link ProfileHistorySection} component
+     */
     public ProfileHistorySection goToHistorySection() {
         WebElement badgesButton = getProfileButton("History");
         badgesButton.click();
