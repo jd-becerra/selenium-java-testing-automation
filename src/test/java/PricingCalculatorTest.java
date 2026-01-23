@@ -1,3 +1,4 @@
+import org.testng.Assert;
 import org.testng.annotations.Test;
 import pages.HomePage;
 import pages.PricingCalculatorPage;
@@ -12,5 +13,9 @@ public class PricingCalculatorTest extends BaseTest{
             homePage.performSearch("Google Cloud Platform Pricing Calculator");
 
         PricingCalculatorPage calculatorPage = resultsPage.openCalculator();
+        Assert.assertEquals(
+            calculatorPage.getWelcomeBanner(),
+            "Welcome to Google Cloud's pricing calculator"
+        );
     }
 }
