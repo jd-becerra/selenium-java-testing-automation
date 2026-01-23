@@ -1,0 +1,8 @@
+<suite name="Smoke Suite">
+    <parameter name="browser" value="chrome"/>
+    <test name="Smoke Tests">
+        <classes>
+            <class name="PricingCalculatorTest"/>
+        </classes>
+    </test>
+</suite>

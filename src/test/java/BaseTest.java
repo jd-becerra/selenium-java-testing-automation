@@ -1,26 +1,24 @@
+import config.ConfigReader;
+import driver.DriverFactory;
+import driver.DriverManager;
 import org.openqa.selenium.WebDriver;
-import org.testng.annotations.AfterClass;
-import org.testng.annotations.AfterTest;
+import org.testng.annotations.*;
 
 /**
  * Base Taste class to initialize and close WebDriver for all tests
  */
 public class BaseTest {
-    protected final WebDriver driver;
-
-    /**
-     *
-     * @param driver Generic WebDriver to be used by child classes
-     */
-    public BaseTest(WebDriver driver) {
-        this.driver = driver;
+    @Parameters("browser")
+    @BeforeMethod
+    public void setup(String browser) {
+        WebDriver driver = DriverFactory.createDriver(browser);
+        DriverManager.setDriver(driver);
+        driver.manage().window().maximize();
+        driver.get(ConfigReader.get("base.url"));
     }
 
-    /**
-     * Quit WebDriver when test is finished
-     */
-    @AfterTest
-    private void closePage() {
-        this.driver.quit();
+    @AfterMethod
+    public void tearDown() {
+        DriverManager.quitDriver();
     }
 }
