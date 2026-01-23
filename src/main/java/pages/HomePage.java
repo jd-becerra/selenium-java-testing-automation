@@ -5,14 +5,10 @@ import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
 /**
- * Page object that models the Heroes home page.
- *
- * This is the initial page opened when entering the Heroes section.
- * It provides access to core features such as opening the Give Badge
- * section and interacting with elements rendered on the page.
+ * Model for the main page of Google Cloud {@link  <a href="https://cloud.google.com/">...</a>}
  */
 public class HomePage extends AbstractPage{
-    private static final String URL = "https://next.telescope.epam.com/heroes";
+    private static final String URL = "https://cloud.google.com";
     private SearchContext root;
 
     // Locators

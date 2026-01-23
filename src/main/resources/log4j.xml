@@ -1,0 +1,16 @@
+<Appenders>
+    <Console name="Console" target="SYSTEM_OUT">
+        <PatternLayout pattern="%d{HH:mm:ss} [%level] %c{1} - %msg%n"/>
+    </Console>
+
+    <RollingFile name="FileLogger"
+                 fileName="logs/test.log"
+                 filePattern="logs/test-%d{yyyy-MM-dd}.log">
+        <PatternLayout>
+            <pattern>%d [%level] %c - %msg%n</pattern>
+        </PatternLayout>
+        <Policies>
+            <TimeBasedTriggeringPolicy/>
+        </Policies>
+    </RollingFile>
+</Appenders>
