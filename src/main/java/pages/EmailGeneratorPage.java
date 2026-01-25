@@ -6,6 +6,7 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import utils.BrowserUtil;
+import utils.ClipboardUtil;
 
 import java.time.Duration;
 
@@ -38,10 +39,11 @@ public class EmailGeneratorPage extends BasePage{
         actionsClick(copyToClipboardButton);
 
         wait.until(driver ->
-            getClipboardText() != null && getClipboardText().contains("mail.com")
+            ClipboardUtil.getClipboardText() != null &&
+                ClipboardUtil.getClipboardText().contains("mail.com")
         );
 
-        return getClipboardText();
+        return ClipboardUtil.getClipboardText();
     }
 
     public EmailInboxPage goToInbox() {

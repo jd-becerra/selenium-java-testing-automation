@@ -6,6 +6,7 @@ import org.openqa.selenium.WebDriver;
 import org.testng.Assert;
 import org.testng.annotations.*;
 import pages.BasePage;
+import utils.ClipboardUtil;
 
 /**
  * Base Taste class to initialize and close WebDriver for all tests
@@ -29,6 +30,10 @@ public class BaseTest {
         WebDriver driver = DriverFactory.createDriver(browser);
         DriverManager.setDriver(driver);
         driver.manage().window().maximize();
+
+        // To ensure we don't have any previous content on Clipboard, we clear it before using it
+        ClipboardUtil.clearClipboard();
+
         driver.get(url);
     }
 

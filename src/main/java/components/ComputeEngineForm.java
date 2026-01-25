@@ -6,6 +6,8 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import pages.BasePage;
+import utils.BrowserUtil;
+import utils.ClipboardUtil;
 import utils.Log;
 
 public class ComputeEngineForm extends BasePage {
@@ -63,9 +65,9 @@ public class ComputeEngineForm extends BasePage {
             ExpectedConditions.elementToBeClickable(copyLinkButton)
         ).click();
 
-        wait.until(driver -> getClipboardText() != null);
+        wait.until(driver -> ClipboardUtil.getClipboardText() != null);
 
-        return getClipboardText();
+        return ClipboardUtil.getClipboardText();
     }
 
     private void setNumberOfInstances(int instances) {

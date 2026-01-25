@@ -62,13 +62,4 @@ public class BasePage {
         wait.until(ExpectedConditions.elementToBeClickable(locator));
     }
 
-    protected String getClipboardText() {
-        try {
-            Clipboard clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
-            return (String) clipboard.getData(DataFlavor.stringFlavor);
-        } catch (Exception e) {
-            Log.error("Could not retrieve clipboard content.");
-            throw new RuntimeException("Failed to read clipboard contents", e);
-        }
-    }
 }
