@@ -1,8 +1,13 @@
 <suite name="Smoke Suite">
     <parameter name="browser" value="chrome"/>
     <test name="Smoke Tests">
+        <groups>
+            <run>
+                <include name="smoke"/>
+            </run>
+        </groups>
         <classes>
-            <class name="PricingCalculatorTest"/>
+            <class name="EmailTest"/>
         </classes>
     </test>
 </suite>

@@ -1,0 +1,13 @@
+<suite name="Regression Suite">
+    <parameter name="browser" value="chrome"/>
+    <test name="Regression Tests">
+        <groups>
+            <run>
+                <include name="regression"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="PricingCalculatorTest"/>
+        </classes>
+    </test>
+</suite>

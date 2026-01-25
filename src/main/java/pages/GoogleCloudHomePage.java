@@ -8,7 +8,7 @@ import utils.Log;
 /**
  * Model for the main page of Google Cloud {@link  <a href="https://cloud.google.com/">...</a>}
  */
-public class HomePage extends BasePage {
+public class GoogleCloudHomePage extends BasePage {
     private SearchContext root;
 
     // Locators

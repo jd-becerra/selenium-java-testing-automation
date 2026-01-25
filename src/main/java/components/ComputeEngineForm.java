@@ -2,7 +2,6 @@ package components;
 
 import model.ComputeEngine;
 import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -11,39 +10,38 @@ import utils.Log;
 
 public class ComputeEngineForm extends BasePage {
     // Locators
-    @FindBy(xpath = "//h1[@aria-label='Selected product title' and text()='Compute Engine']")
+    @FindBy(xpath ="//h1[@aria-label='Selected product title' and text()='Compute Engine']" )
     private WebElement formTitle;
+    @FindBy(xpath = "//button[@aria-label='Open Share Estimate dialog']")
+    private WebElement shareButton;
+    @FindBy(xpath = "//div[normalize-space()='Copy link']")
+    private WebElement copyLinkButton;
 
-    @FindBy(xpath = "//div[normalize-space()='Number of instances*']/ancestor::div[contains(@class,'QiFlid')]//input[@type='number']")
-    private WebElement numberOfInstancesInput;
-
-    @FindBy(xpath = "//div[@aria-haspopup='listbox' and .//span[@jsname='YRMmle' and normalize-space(.)='Series']]")
-    private WebElement machineSeriesSelector;
-
-    @FindBy(xpath = "//div[@aria-haspopup='listbox' and .//span[@jsname='YRMmle' and normalize-space(.)='Machine type']]")
-    private WebElement machineTypeSelector;
-
-    @FindBy(xpath = "//button[@aria-label='Add GPUs']")
-    private WebElement addGPUsToggle;
-
-    @FindBy(xpath = "//div[@aria-haspopup='listbox' and .//span[@jsname='YRMmle' and normalize-space(.)='GPU Model']]")
-    private WebElement gpuModelSelector;
-
-    @FindBy(xpath = "//div[@aria-haspopup='listbox' and .//span[@jsname='YRMmle' and normalize-space(.)='Number of GPUs']]")
-    private WebElement gpuCountSelector;
-
-    @FindBy(xpath = "//div[@aria-haspopup='listbox' and .//span[@jsname='YRMmle' and normalize-space(.)='Local SSD']]")
-    private WebElement localSSDSelector;
-
-    @FindBy(xpath = "//div[@aria-haspopup='listbox' and .//span[@jsname='YRMmle' and normalize-space(.)='Region']]")
-    private WebElement regionSelector;
-
-    @FindBy(xpath = "//div[@aria-haspopup='listbox' and .//span[@jsname='YRMmle' and normalize-space(.)='Committed use discount options']]")
-    private WebElement committedUseSelector;
+    // NOTE: To deal with dynamic content in the selectors, this class uses By locators
+    // directly, instead of the @FindBy utility
+    private final By numberOfInstancesInput =
+        By.xpath("//div[normalize-space()='Number of instances*']/ancestor::div[contains(@class,'QiFlid')]//input[@type='number']");
+    private final By machineSeriesSelector =
+        By.xpath("//div[@aria-haspopup='listbox' and .//span[normalize-space()='Series']]");
+    private final By machineTypeSelector =
+        By.xpath("//div[@aria-haspopup='listbox' and .//span[normalize-space()='Machine type']]");
+    private final By addGPUsToggle =
+        By.xpath("//button[@aria-label='Add GPUs']");
+    private final By gpuModelSelector =
+        By.xpath("//div[@aria-haspopup='listbox' and .//span[normalize-space()='GPU Model']]");
+    private final By gpuCountSelector =
+        By.xpath("//div[@aria-haspopup='listbox' and .//span[normalize-space()='Number of GPUs']]");
+    private final By regionSelector =
+        By.xpath("//div[@aria-haspopup='listbox' and .//span[normalize-space()='Region']]");
+    private final By committedUseSelector =
+        By.xpath("//div[@aria-haspopup='listbox' and .//span[normalize-space()='Committed use discount options']]");
 
     public ComputeEngineForm() {
         wait.until(
-            ExpectedConditions.visibilityOf(formTitle)
+            ExpectedConditions.visibilityOfAllElements(
+                formTitle,
+                shareButton
+            )
         );
 
         Log.info("Compute Engine Form initialized.");
@@ -53,99 +51,79 @@ public class ComputeEngineForm extends BasePage {
         setNumberOfInstances(engine.getInstances());
         selectMachineSeries(engine.getMachineSeries());
         selectMachineType(engine.getMachineType());
-
-        // TODO: Finish methods
         enableGpu(engine.getGpuModel(), engine.getGpuCount());
-        // selectRegion(engine.getLocation());
-        // selectCommitment(engine.getCommitment());
+        selectRegion(engine.getLocation());
+        selectCommitment(engine.getCommitment());
     }
 
-    private void scrollToElement(WebElement el) {
+    public String getShareLink() {
+        shareButton.click();
+
         wait.until(
-            ExpectedConditions.visibilityOf(el)
-        );
+            ExpectedConditions.elementToBeClickable(copyLinkButton)
+        ).click();
 
-        ((JavascriptExecutor) driver).executeScript(
-            "arguments[0].scrollIntoView({block:'center', inline:'nearest'});", el
-        );
+        wait.until(driver -> getClipboardText() != null);
 
-        wait.until(ExpectedConditions.not(
-            ExpectedConditions.attributeToBe(el, "aria-disabled", "true")
-        ));
-
-        wait.until(ExpectedConditions.elementToBeClickable(el));
+        return getClipboardText();
     }
 
     private void setNumberOfInstances(int instances) {
         Log.info("Setting number of instances to: " + instances);
 
-        numberOfInstancesInput.clear();
-        numberOfInstancesInput.sendKeys(String.valueOf(instances));
+        WebElement input = find(numberOfInstancesInput);
+        scrollTo(numberOfInstancesInput);
+        input.clear();
+        input.sendKeys(String.valueOf(instances));
     }
 
-    private void selectMachineSeries(String machineSeries) {
-        Log.info("Setting Machine Series to: '" + machineSeries + "'");
-
-        scrollToElement(machineSeriesSelector);
-        clickJavascriptElement(machineSeriesSelector);
-        selectDropdownOption(machineSeriesSelector, machineSeries);
+    private void selectMachineSeries(String series) {
+        Log.info("Setting Machine Series to: " + series);
+        selectDropdownOption(machineSeriesSelector, series);
     }
 
-    private void selectMachineType(String machineType) {
-        Log.info("Setting Machine Type to: '" + machineType + "'");
-
-        scrollToElement(machineTypeSelector);
-        clickJavascriptElement(machineTypeSelector);
-        selectDropdownOption(machineTypeSelector, machineType);
+    private void selectMachineType(String type) {
+        Log.info("Setting Machine Type to: " + type);
+        selectDropdownOption(machineTypeSelector, type);
     }
 
-    private void enableGpu(String gpuModel, int gpuCount) {
-        scrollToElement(addGPUsToggle);
-        clickJavascriptElement(addGPUsToggle);
+    private void enableGpu(String model, int count) {
+        Log.info("Enabling GPUs");
 
-        wait.until(
-            ExpectedConditions.visibilityOfAllElements(
-                gpuModelSelector,
-                gpuCountSelector
-            )
-        );
+        scrollTo(addGPUsToggle);
+        actionsClick(addGPUsToggle);
+        wait.until(ExpectedConditions.attributeToBe(addGPUsToggle, "aria-checked", "true"));
 
-        scrollToElement(gpuModelSelector);
-        selectDropdownOption(gpuModelSelector, gpuModel);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(gpuModelSelector));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(gpuCountSelector));
 
-        scrollToElement(gpuCountSelector);
-        selectDropdownOption(gpuCountSelector, String.valueOf(gpuCount));
+        selectDropdownOption(gpuModelSelector, model);
+        selectDropdownOption(gpuCountSelector, String.valueOf(count));
     }
 
     private void selectRegion(String region) {
-        regionSelector.click();
+        Log.info("Selecting region: '" + region + "'");
         selectDropdownOption(regionSelector, region);
     }
 
     private void selectCommitment(String commitment) {
-        committedUseSelector.click();
+        Log.info("Selecting commitment plan: '" + commitment + "'");
         selectDropdownOption(committedUseSelector, commitment);
     }
 
-    private void selectDropdownOption(WebElement selector, String value) {
-        Log.info("  Selecting option: " + value);
+    private void selectDropdownOption(By selector, String value) {
+        scrollTo(selector);
+        actionsClick(selector);
 
         wait.until(ExpectedConditions.attributeToBe(selector, "aria-expanded", "true"));
 
-        By optionLocator = By.xpath(
-            "//li[@role='option' and .//span[@jsname='K4r5Ff' and normalize-space()='" + value + "']]"
+        By option =  By.xpath(
+            "//li[@role='option' and .//span[normalize-space()='" + value + "']]"
         );
 
-        WebElement option = wait.until(
-            ExpectedConditions.elementToBeClickable(optionLocator)
-        );
+        scrollTo(option);
+        actionsClick(option);
 
-        scrollToElement(option);
-
-        clickJavascriptElement(option);
-    }
-
-    private void clickJavascriptElement(WebElement el) {
-        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", el);
+        wait.until(ExpectedConditions.attributeToBe(selector, "aria-expanded", "false"));
     }
 }

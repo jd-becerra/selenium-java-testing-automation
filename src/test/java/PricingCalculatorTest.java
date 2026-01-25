@@ -1,21 +1,20 @@
 import components.ComputeEngineForm;
 import model.ComputeEngine;
 import org.testng.Assert;
-import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
-import pages.HomePage;
-import pages.PricingCalculatorPage;
-import pages.SearchResultsPage;
+import pages.*;
 import providers.ComputeEngineDataProvider;
+import utils.BrowserUtil;
 
 public class PricingCalculatorTest extends BaseTest{
     @Test(
         testName = "Verify Pricing Calculator Email Estimate",
+        groups = {"regression"},
         dataProvider = "n1Standard8",
         dataProviderClass = ComputeEngineDataProvider.class
     )
     public void verifyPricingCalculatorEmailEstimate(ComputeEngine engineData) {
-        HomePage homePage = new HomePage();
+        GoogleCloudHomePage homePage = new GoogleCloudHomePage();
 
         SearchResultsPage resultsPage =
             homePage.performSearch("Google Cloud Platform Pricing Calculator");
@@ -30,5 +29,22 @@ public class PricingCalculatorTest extends BaseTest{
             calculatorPage.openComputeEngineForm();
 
         computeEngineForm.fillForm(engineData);
+
+        String shareLink = computeEngineForm.getShareLink();
+        Assert.assertFalse(shareLink.isEmpty(), "Share link should not be empty");
+
+        BrowserUtil.openNewTab();
+        BrowserUtil.switchToLastTab();
+
+        EmailHomePage emailHomePage = new EmailHomePage();
+        EmailInboxPage inboxPage = emailHomePage.generateRandomEmail().goToInbox();
+        String emailAddress = inboxPage.getEmailAddress();
+        assertValidEmail(emailAddress);
+
+        inboxPage.sendEmail(
+            emailAddress,
+            "Google Cloud Compute Engine Estimate",
+            "Link: " + shareLink
+        );
     }
 }
