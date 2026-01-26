@@ -5,7 +5,19 @@ import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.StringSelection;
 
+/**
+ * Utility class for interacting with the system clipboard.
+ *
+ * Provides methods for reading and clearing clipboard content.
+ */
 public class ClipboardUtil {
+
+    /**
+     * Retrieves the current text content of the system clipboard.
+     *
+     * @return Text from the system clipboard
+     * @throws RuntimeException if the clipboard cannot be read
+     */
     public static String getClipboardText() {
         try {
             Clipboard clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
@@ -16,10 +28,14 @@ public class ClipboardUtil {
         }
     }
 
+    /**
+     * Clears the system clipboard by setting its content to an empty string.
+     *
+     * @throws RuntimeException if the clipboard cannot be cleared
+     */
     public static void clearClipboard() {
         try {
             Clipboard clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
-            // Set clipboard content to an empty string
             StringSelection empty = new StringSelection("");
             clipboard.setContents(empty, null);
             Log.info("Clipboard cleared successfully.");

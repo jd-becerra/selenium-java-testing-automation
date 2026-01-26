@@ -1,13 +1,13 @@
-<suite name="Regression Suite">
+<suite name="End To End Suite">
     <parameter name="browser" value="chrome"/>
-    <test name="Regression Tests">
+    <test name="End To End Tests">
         <groups>
             <run>
-                <include name="regression"/>
+                <include name="endToEnd"/>
             </run>
         </groups>
         <classes>
-            <class name="PricingCalculatorTest"/>
+            <class name="GenerateEstimateAndShareTest"/>
         </classes>
     </test>
 </suite>

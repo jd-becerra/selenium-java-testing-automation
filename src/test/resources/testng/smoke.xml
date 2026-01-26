@@ -8,6 +8,7 @@
         </groups>
         <classes>
             <class name="EmailTest"/>
+            <class name="PricingCalculatorTest"/>
         </classes>
     </test>
 </suite>

@@ -1,100 +1,115 @@
-# Heroes Web UI Automation Project
+# Google Cloud Pricing Calculator Automation
 
-## Project Overview
+## Overview
+This project provides a **Selenium + TestNG automation framework** for testing Google Cloud's Pricing Calculator and disposable email functionality. It supports automated generation of compute engine estimates, sharing via temporary email, and verification of the estimate consistency.
 
-This project is a UI test automation exercise built using **Java** and **Selenium WebDriver**, targeting the **EPAM Heroes web application**.
-
-The goal of the project is to practice and demonstrate:
-- WebDriver API usage
-- Page Object design
-- Locator strategies
-- Explicit and implicit waits
+The framework is modular, with clearly defined **page objects**, **models**, **utils**, **drivers**, and **data providers** for scalable test automation.
 
 ---
 
-## System Under Test
-
-**Application:** EPAM Heroes  
-**Type:** Web application  
-**Browser:** Google Chrome (other browsers can be used if WebDriver is changed in the tests) 
-
-The Heroes application allows users to:
-- Give badges to other EPAM members
-- View badges received or given
-- Like badges from profile sections
-
-Almost every element in the application is rendered inside a **Shadow DOM**, which is handled explicitly in this project.
+## Features
+- Navigate Google Cloud and interact with the Pricing Calculator
+- Fill Compute Engine configurations dynamically via data providers
+- Generate pricing estimates and verify calculated costs
+- Share estimates via disposable email services
+- Validate email inbox accessibility and received emails
+- Utilities for browser tab management, clipboard, logging, and screenshots
+- Multi-browser support (Chrome, Firefox, Edge) via WebDriverManager
 
 ---
 
-## Project Structure
+## Configure environment properties
 
-The project is organized following the **Page Object / Component Object pattern**.
+- Config files are located in src/main/resources/config/
+- Default environment is dev, can be changed via system property -Denv=<environment>
 
-### Pages
-- `AbstractPage`  
-  Base class providing common behavior such as navigation, waits, and page loading logic.
-- `HomePage`  
-  Represents the Heroes home page.
-- `ProfilePage`  
-  Represents the user profile page and provides navigation to profile sections.
+# Utilities
 
-### Components
-- `GiveBadgeSection`  
-  Encapsulates the Give Badge form and its interactions.
-- `ProfileBadgesSection`  
-  Encapsulates badge listing and like functionality.
-- `ProfileHistorySection`  
-  Encapsulates badge history filters and history cards.
+## BrowserUtil
+- Manage browser tabs and windows
 
-### Utilities
-- `ShadowDOMUtils`  
-  Utility class for interacting with elements inside Shadow DOM using FluentWait.
+## ClipboardUtil
+- Read from the system clipboard
+- Clear the system clipboard
 
----
+## DriverManager / DriverFactory
+- Centralized WebDriver lifecycle and configuration management
 
-## Automated Test Scenarios
+## Log
+- Log info, debug, and error messages using **Log4j2**
 
-### 1. Profile History Filters Validation
-
-**Objective:**  
-Verify that history filter buttons work correctly.
-
-**Flow:**
-1. Open My Profile page.
-2. Navigate to the History section.
-3. For filters All, Received, and Given:
-   - Click the filter button.
-   - Verify the section updates accordingly.
-   - For All and Received, verify that badge history is not empty.
+## ScreenshotUtil
+- Capture screenshots for:
+- Test failures
+- Verification and reporting
 
 ---
 
-### 2. Give a Badge to a Member
+# Data Models
 
-**Objective:**  
-Validate the badge-giving flow from the home page.
+## ComputeEngine
+- Represents a compute engine configuration
 
-**Flow:**
-1. Open the Heroes home page.
-2. Open the Give Badge section.
-3. Select the first available badge.
-4. Enter a member name.
-5. Enter a comment.
-6. Submit the badge.
+## Email
+- Represents an email entity with:
+- Recipient
+- Subject
+- Body
 
 ---
 
-### 3. Like a Badge from Profile
+# Page Objects
 
-**Objective:**  
-Validate badge liking functionality from the profile.
+## GoogleCloudHomePage
+- Main landing page
+- Performs search actions
 
-**Flow:**
-1. Open My Profile page.
-2. Navigate to the Badges section.
-3. Verify available badges are displayed.
-4. Select a badge.
-5. Click the first available like button.
-6. Verify the like button and counter update.
-7. Optionally unlike the badge to restore initial state.
+## SearchResultsPage
+- Handles navigation through search results
+
+## PricingCalculatorPage
+- Accesses:
+- Pricing calculator forms
+- Promotional banners
+
+## ComputeEngineForm
+- Handles filling out the compute engine configuration form
+
+## Email Pages
+- **EmailHomePage**
+- **EmailGeneratorPage**
+- **EmailInboxPage**
+
+Responsibilities:
+- Disposable email generation
+- Inbox access and interaction
+
+---
+
+# Test Strategy
+
+- **Framework**: TestNG
+
+## Test Groups
+- `smoke`
+- `regression`
+
+## Data-Driven Testing
+- Uses `ComputeEngineDataProvider`
+- Supplies multiple compute engine configurations
+
+## Test Suites
+
+### PricingCalculatorTest
+- Verifies accessibility of the pricing calculator
+
+### EmailTest
+- Verifies:
+- Disposable email generation
+- Inbox accessibility
+
+### GenerateEstimateAndShareTest
+- End-to-end flow:
+1. Generate a pricing estimate
+2. Share the estimate via email
+3. Verify price consistency between UI and email

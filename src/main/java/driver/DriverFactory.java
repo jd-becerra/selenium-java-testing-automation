@@ -7,7 +7,23 @@ import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import utils.Log;
 
+/**
+ * Factory class responsible for creating and configuring
+ * WebDriver instances based on the specified browser type.
+ *
+ * Supported browsers:
+ * - Chrome (default)
+ * - Firefox
+ * - Edge
+ *
+ * WebDriver binaries are automatically managed using WebDriverManager.
+ */
 public class DriverFactory {
+    /**
+     * Creates and returns a WebDriver instance for the given browser.
+     * @param browser String representation of the browser name
+     * @return Configured WebDriver instance
+     */
     public static WebDriver createDriver(String browser) {
         Log.info("Starting browser: " + browser);
 

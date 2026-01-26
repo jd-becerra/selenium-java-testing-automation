@@ -6,14 +6,36 @@ import pages.*;
 import providers.ComputeEngineDataProvider;
 import utils.BrowserUtil;
 
+/**
+ * Test class responsible for validating accessibility of the
+ * Google Cloud Pricing Calculator.
+ *
+ * Preconditions:
+ * - Google Cloud homepage is accessible.
+ * - Pricing Calculator is discoverable via site search.
+ */
 public class PricingCalculatorTest extends BaseTest{
+
+    /**
+     * Test Description:
+     * Verifies that the Google Cloud Pricing Calculator can be accessed
+     * through the search functionality and loads successfully.
+     *
+     * Test Steps:
+     * 1. Open Google Cloud homepage.
+     * 2. Perform a search for the Pricing Calculator.
+     * 3. Open the Pricing Calculator from the search results.
+     * 4. Verify that the calculator welcome banner is displayed.
+     *
+     * Expected Result:
+     * - Pricing Calculator page opens successfully.
+     * - Welcome banner text matches the expected value.
+     */
     @Test(
-        testName = "Verify Pricing Calculator Email Estimate",
-        groups = {"regression"},
-        dataProvider = "n1Standard8",
-        dataProviderClass = ComputeEngineDataProvider.class
+        testName = "Verify Pricing Calculator Is Accessible",
+        groups = {"smoke"}
     )
-    public void verifyPricingCalculatorEmailEstimate(ComputeEngine engineData) {
+    public void verifyPricingCalculatorIsAccessible() {
         GoogleCloudHomePage homePage = new GoogleCloudHomePage();
 
         SearchResultsPage resultsPage =
@@ -23,28 +45,6 @@ public class PricingCalculatorTest extends BaseTest{
         Assert.assertEquals(
             calculatorPage.getWelcomeBanner(),
             "Welcome to Google Cloud's pricing calculator"
-        );
-
-        ComputeEngineForm computeEngineForm =
-            calculatorPage.openComputeEngineForm();
-
-        computeEngineForm.fillForm(engineData);
-
-        String shareLink = computeEngineForm.getShareLink();
-        Assert.assertFalse(shareLink.isEmpty(), "Share link should not be empty");
-
-        BrowserUtil.openNewTab();
-        BrowserUtil.switchToLastTab();
-
-        EmailHomePage emailHomePage = new EmailHomePage();
-        EmailInboxPage inboxPage = emailHomePage.generateRandomEmail().goToInbox();
-        String emailAddress = inboxPage.getEmailAddress();
-        assertValidEmail(emailAddress);
-
-        inboxPage.sendEmail(
-            emailAddress,
-            "Google Cloud Compute Engine Estimate",
-            "Link: " + shareLink
         );
     }
 }

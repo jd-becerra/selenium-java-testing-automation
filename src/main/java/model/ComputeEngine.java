@@ -1,5 +1,12 @@
 package model;
 
+/**
+ * Data model representing configuration details for a
+ * Google Cloud Compute Engine pricing calculation.
+ *
+ * This class acts as an immutable container for all
+ * parameters required to configure a Compute Engine instance.
+ */
 public class ComputeEngine {
     private final int instances;
     private final int gpuCount;
@@ -9,6 +16,17 @@ public class ComputeEngine {
     private final String location;
     private final String commitment;
 
+    /**
+     * Creates a ComputeEngine configuration with the specified parameters.
+     *
+     * @param instances Number of Compute Engine instances
+     * @param gpuCount Number of GPUs attached to each instance
+     * @param machineSeries Machine series selection
+     * @param machineType Machine type selection
+     * @param gpuModel GPU model selection
+     * @param location Deployment location
+     * @param commitment Commitment term
+     */
     public ComputeEngine(
         int instances,
         int gpuCount,

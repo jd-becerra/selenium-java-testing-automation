@@ -1,0 +1,109 @@
+import components.ComputeEngineForm;
+import model.ComputeEngine;
+import model.Email;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+import pages.*;
+import providers.ComputeEngineDataProvider;
+import utils.BrowserUtil;
+
+/**
+ * Test class responsible for validating the end-to-end flow of
+ * generating a Google Cloud Compute Engine pricing estimate,
+ * sharing it via email, and verifying the estimate remains consistent.
+ *
+ * Preconditions:
+ * - User can access Google Cloud homepage.
+ * - Pricing Calculator is available and reachable via search.
+ * - Temporary email service is operational.
+ * - Test data for Compute Engine is provided via data provider.
+ */
+public class GenerateEstimateAndShareTest extends BaseTest{
+
+    /**
+     * Test Description:
+     * Verifies that a pricing estimate generated in the Google Cloud
+     * Pricing Calculator can be shared via email and that the shared
+     * link preserves the original estimated price.
+     *
+     * Test Steps:
+     * 1. Open Google Cloud homepage.
+     * 2. Search for the Pricing Calculator.
+     * 3. Open the Compute Engine pricing calculator.
+     * 4. Fill out the Compute Engine form using provided test data.
+     * 5. Capture the initially estimated price.
+     * 6. Generate a shareable estimate link.
+     * 7. Open a new browser tab and generate a temporary email address.
+     * 8. Send the estimate link to the generated email address.
+     * 9. Retrieve the email and extract the shared link.
+     * 10. Open the shared link and verify the estimated price matches
+     *     the original estimate.
+     *
+     * Expected Result:
+     * - The estimated price from the shared link matches the original
+     *   estimated price generated in the calculator.
+     */
+    @Test(
+        testName = "Verify Pricing Estimate Generation and Email",
+        groups = {"endToEnd"},
+        dataProvider = "n1Standard8",
+        dataProviderClass = ComputeEngineDataProvider.class
+    )
+    public void verifyPricingEstimateGenerationAndEmail(ComputeEngine engineData) {
+
+        // Open Google Cloud homepage
+        GoogleCloudHomePage homePage = new GoogleCloudHomePage();
+
+        // Search for the Pricing Calculator
+        SearchResultsPage resultsPage =
+            homePage.performSearch("Google Cloud Platform Pricing Calculator");
+
+        // Open the Pricing Calculator from search results
+        PricingCalculatorPage calculatorPage = resultsPage.openCalculator();
+        Assert.assertEquals(
+            calculatorPage.getWelcomeBanner(),
+            "Welcome to Google Cloud's pricing calculator"
+        );
+
+        // Open Compute Engine form
+        ComputeEngineForm computeEngineForm =
+            calculatorPage.openComputeEngineForm();
+
+        // Fill form with test data and capture estimated price
+        computeEngineForm.fillForm(engineData);
+        String originalEstimatedPrice = computeEngineForm.getEstimatedPrice();
+
+        // Generate a shareable estimate link
+        String shareLink = computeEngineForm.getShareLink();
+        Assert.assertFalse(shareLink.isEmpty(), "Share link should not be empty");
+
+        // Open a new browser tab for email operations
+        BrowserUtil.openNewTab();
+        BrowserUtil.switchToLastTab();
+
+        // Generate a temporary email address and open inbox
+        EmailHomePage emailHomePage = new EmailHomePage();
+        EmailInboxPage inboxPage = emailHomePage.generateRandomEmail().goToInbox();
+        String emailAddress = inboxPage.getEmailAddress();
+        assertValidEmail(emailAddress);
+
+        // Send the estimate link to the generated email address
+        inboxPage.sendEmail(
+            new Email(
+                emailAddress,
+                "Google Cloud Compute Engine Estimate Link",
+                shareLink
+            )
+        );
+
+        // Retrieve the received email and extract the shared link
+        String receivedLink = inboxPage.getMostRecentEmail().getBody();
+
+        // Open the shared estimate link and verify pricing consistency
+        ComputeEngineForm newForm = new ComputeEngineForm(receivedLink);
+        Assert.assertEquals(
+            newForm.getEstimatedPrice(),
+            originalEstimatedPrice
+        );
+    }
+}

@@ -6,7 +6,10 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import utils.Log;
 
 /**
- * Model for the main page of Google Cloud {@link  <a href="https://cloud.google.com/">...</a>}
+ * Page object representing the Google Cloud main homepage.
+ *
+ * Provides access to the search functionality for navigating
+ * to other pages, including the Pricing Calculator.
  */
 public class GoogleCloudHomePage extends BasePage {
     private SearchContext root;
@@ -18,6 +21,12 @@ public class GoogleCloudHomePage extends BasePage {
     @FindBy(xpath = "//input[@aria-label='Search' and @aria-expanded='true']")
     private WebElement searchInput;
 
+    /**
+     * Performs a search on the Google Cloud homepage.
+     *
+     * @param query Search query string
+     * @return SearchResultsPage instance containing the results
+     */
     public SearchResultsPage performSearch(String query) {
         Log.info("Opening search panel");
         wait.until(
