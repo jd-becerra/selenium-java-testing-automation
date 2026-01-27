@@ -21,7 +21,7 @@ public class ComputeEngineForm extends BasePage {
     @FindBy(xpath = "//div[normalize-space()='Copy link']")
     private WebElement copyLinkButton;
 
-    @FindBy(css = "div.egBpsb > span.MyvX5d")
+    @FindBy(css = "div.egBpsb > span.w6Zsc.D0aEmf")
     private WebElement estimatedPriceDiv;
 
     // NOTE: To deal with dynamic content in the selectors, this class uses By locators

@@ -12,7 +12,7 @@ import utils.ClipboardUtil;
  * Base Taste class to initialize and close WebDriver for all tests
  */
 // NOTE: Uncomment this line to implement screenshot listener
-// @Listeners(TestListener.class)
+@Listeners(TestListener.class)
 public class BaseTest {
     private final String url;
 
