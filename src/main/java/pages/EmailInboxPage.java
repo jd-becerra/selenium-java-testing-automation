@@ -8,6 +8,7 @@ import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.FluentWait;
 import utils.Log;
+import services.UiActions;
 
 import java.time.Duration;
 
@@ -68,18 +69,18 @@ public class EmailInboxPage extends BasePage{
 
         By toInput = By.id("msgto");
         wait.until(ExpectedConditions.visibilityOfElementLocated(toInput));
-        find(toInput).sendKeys(email.getTo());
+        ui.find(toInput).sendKeys(email.getTo());
 
         By subjectInput = By.id("msgsubject");
         wait.until(ExpectedConditions.visibilityOfElementLocated(subjectInput));
-        find(subjectInput).sendKeys(email.getSubject());
+        ui.find(subjectInput).sendKeys(email.getSubject());
 
         By bodyTextArea = By.id("msgbody");
         wait.until(ExpectedConditions.visibilityOfElementLocated(bodyTextArea));
-        find(bodyTextArea).sendKeys(email.getBody());
+        ui.find(bodyTextArea).sendKeys(email.getBody());
 
         By sendEmailButton = By.id("msgsend");
-        find(sendEmailButton).click();
+        ui.find(sendEmailButton).click();
 
         driver.switchTo().defaultContent();
     }

@@ -1,9 +1,13 @@
-import config.ConfigReader;
+package tests;
+
+import context.TestContext;
+import services.ConfigReader;
 import model.Email;
 import org.testng.Assert;
 import org.testng.annotations.Test;
-import pages.EmailHomePage;
 import pages.EmailInboxPage;
+import services.EmailFacade;
+import utils.Log;
 
 /**
  * Test class responsible for validating basic email inbox functionality.
@@ -14,8 +18,9 @@ import pages.EmailInboxPage;
  * - Inbox page is accessible and able to receive emails.
  */
 public class EmailTest extends BaseTest{
-    public EmailTest() {
-        super(ConfigReader.get("base.email"));
+    @Override
+    protected String getBaseUrl() {
+        return ConfigReader.get("base.email");
     }
 
     /**
@@ -42,12 +47,15 @@ public class EmailTest extends BaseTest{
         groups = {"smoke"}
     )
     public void verifyEmailInboxIsAccessible() {
-        EmailHomePage emailHomePage = new EmailHomePage();
-        EmailInboxPage inboxPage = emailHomePage.generateRandomEmail().goToInbox();
+        Log.info("Generating inbox page...");
+        EmailInboxPage inboxPage = new EmailFacade()
+            .createInbox();
         String emailAddress = inboxPage.getEmailAddress();
+        Log.info("Generated email address: " + emailAddress);
         assertValidEmail(emailAddress);
-        String emailBody = "Body test";
 
+        String emailBody = "Body test";
+        Log.info("Sending email body: " + emailBody);
         inboxPage.sendEmail(
             new Email(
                 emailAddress,

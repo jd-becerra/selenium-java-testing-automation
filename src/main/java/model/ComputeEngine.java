@@ -7,7 +7,7 @@ package model;
  * This class acts as an immutable container for all
  * parameters required to configure a Compute Engine instance.
  */
-public class ComputeEngine {
+public class ComputeEngine implements Cloneable{
     private final int instances;
     private final int gpuCount;
     private final String machineSeries;

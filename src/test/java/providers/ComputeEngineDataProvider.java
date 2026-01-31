@@ -13,9 +13,9 @@ public class ComputeEngineDataProvider {
                     1,
                     "N1",
                     "n1-standard-8",
-                    // NVIDIA Tesla V100 doesn't exist, and the other options don't
-                    // offer the "europe-west3" region as an option,
-                    // so we choose NVIDIA T4 instead
+                    // NOTE: NVIDIA Tesla V100 doesn't exist, and the other
+                    // options don't offer the "europe-west3" region,
+                    // so we choose NVIDIA T4 instead:
                     "NVIDIA T4",
                     "Frankfurt (europe-west3)",
                     "Resource-based CUD - 1 year"

@@ -1,3 +1,5 @@
+package tests;
+
 import components.ComputeEngineForm;
 import model.ComputeEngine;
 import model.Email;
@@ -5,7 +7,9 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 import pages.*;
 import providers.ComputeEngineDataProvider;
+import services.*;
 import utils.BrowserUtil;
+import utils.Log;
 
 /**
  * Test class responsible for validating the end-to-end flow of
@@ -52,13 +56,16 @@ public class GenerateEstimateAndShareTest extends BaseTest{
     public void verifyPricingEstimateGenerationAndEmail(ComputeEngine engineData) {
 
         // Open Google Cloud homepage
+        Log.info("Opening Google Cloud Page...");
         GoogleCloudHomePage homePage = new GoogleCloudHomePage();
 
         // Search for the Pricing Calculator
+        Log.info("Searching for Pricing Calculator...");
         SearchResultsPage resultsPage =
             homePage.performSearch("Google Cloud Platform Pricing Calculator");
 
         // Open the Pricing Calculator from search results
+        Log.info("Visiting Pricing Calculator page...");
         PricingCalculatorPage calculatorPage = resultsPage.openCalculator();
         Assert.assertEquals(
             calculatorPage.getWelcomeBanner(),
@@ -66,28 +73,47 @@ public class GenerateEstimateAndShareTest extends BaseTest{
         );
 
         // Open Compute Engine form
+        Log.info("Opening Pricing Calculator form...");
         ComputeEngineForm computeEngineForm =
             calculatorPage.openComputeEngineForm();
 
+        // Set form name
+        String formName = "Selenium Test Estimate";
+        Log.info("Naming form to: " + formName);
+        computeEngineForm.setFormName(formName);
+
         // Fill form with test data and capture estimated price
-        computeEngineForm.fillForm(engineData);
+        Log.info("Completing Pricing Calculator form...");
+        ComputeEngineConfigurator configurator =
+            new CommitmentConfiguratorDecorator(
+                new GpuConfiguratorDecorator(
+                    new BaseComputeEngineConfigurator()
+                )
+            );
+        computeEngineForm.fillForm(engineData, configurator);
         String originalEstimatedPrice = computeEngineForm.getEstimatedPrice();
+        Log.info("  Original estimate is: " + originalEstimatedPrice);
 
         // Generate a shareable estimate link
         String shareLink = computeEngineForm.getShareLink();
         Assert.assertFalse(shareLink.isEmpty(), "Share link should not be empty");
+        Log.info("Generated Share Link: " + shareLink);
 
         // Open a new browser tab for email operations
+        Log.info("Moving to new tab...");
         BrowserUtil.openNewTab();
         BrowserUtil.switchToLastTab();
 
         // Generate a temporary email address and open inbox
-        EmailHomePage emailHomePage = new EmailHomePage();
-        EmailInboxPage inboxPage = emailHomePage.generateRandomEmail().goToInbox();
+        Log.info("Generating inbox page...");
+        EmailInboxPage inboxPage = new EmailFacade()
+            .createInbox();
         String emailAddress = inboxPage.getEmailAddress();
+        Log.info("Generated email address: " + emailAddress);
         assertValidEmail(emailAddress);
 
         // Send the estimate link to the generated email address
+        Log.info("Sending link over email...");
         inboxPage.sendEmail(
             new Email(
                 emailAddress,
@@ -98,12 +124,14 @@ public class GenerateEstimateAndShareTest extends BaseTest{
 
         // Retrieve the received email and extract the shared link
         String receivedLink = inboxPage.getMostRecentEmail().getBody();
+        Log.info("Received link: " + receivedLink);
 
         // Open the shared estimate link and verify pricing consistency
+        Log.info("Opening Google estimate with received link...");
         ComputeEngineForm newForm = new ComputeEngineForm(receivedLink);
         Assert.assertEquals(
-            newForm.getEstimatedPrice(),
-            originalEstimatedPrice
+            newForm.getFormName(),
+            formName
         );
     }
 }

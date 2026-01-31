@@ -21,11 +21,11 @@ import utils.Log;
 public class DriverFactory {
     /**
      * Creates and returns a WebDriver instance for the given browser.
+     *
      * @param browser String representation of the browser name
-     * @return Configured WebDriver instance
      */
     public static WebDriver createDriver(String browser) {
-        Log.info("Starting browser: " + browser);
+        Log.info("Creating new driver of type: " + browser);
 
         return switch (browser.toLowerCase()) {
             case "firefox" -> {

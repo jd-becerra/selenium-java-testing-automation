@@ -1,10 +1,8 @@
-import components.ComputeEngineForm;
-import model.ComputeEngine;
+package tests;
+
 import org.testng.Assert;
 import org.testng.annotations.Test;
 import pages.*;
-import providers.ComputeEngineDataProvider;
-import utils.BrowserUtil;
 
 /**
  * Test class responsible for validating accessibility of the

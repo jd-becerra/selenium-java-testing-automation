@@ -2,27 +2,26 @@ package components;
 
 import model.ComputeEngine;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import pages.BasePage;
-import utils.BrowserUtil;
+import services.ComputeEngineConfigurator;
 import utils.ClipboardUtil;
 import utils.Log;
+import services.UiActions;
 
 public class ComputeEngineForm extends BasePage {
     // Locators
     @FindBy(xpath ="//h1[@aria-label='Selected product title' and text()='Compute Engine']" )
     private WebElement formTitle;
 
-    @FindBy(xpath = "//button[@aria-label='Open Share Estimate dialog']")
-    private WebElement shareButton;
-
-    @FindBy(xpath = "//div[normalize-space()='Copy link']")
-    private WebElement copyLinkButton;
-
     @FindBy(css = "div.egBpsb > span.w6Zsc.D0aEmf")
     private WebElement estimatedPriceDiv;
+
+    @FindBy(xpath = "//textarea[@maxlength='36']")
+    private WebElement formNameTextArea;
 
     // NOTE: To deal with dynamic content in the selectors, this class uses By locators
     // directly, instead of the @FindBy utility
@@ -42,6 +41,11 @@ public class ComputeEngineForm extends BasePage {
         By.xpath("//div[@aria-haspopup='listbox' and .//span[normalize-space()='Region']]");
     private final By committedUseSelector =
         By.xpath("//div[@aria-haspopup='listbox' and .//span[normalize-space()='Committed use discount options']]");
+    private final By shareButton =
+        By.xpath("//button[@aria-label='Open Share Estimate dialog']");
+    private By copyLinkButton =
+        By.xpath("//button[.//span[normalize-space()='Copy link']]");
+
 
     /**
      * Constructor.
@@ -52,7 +56,7 @@ public class ComputeEngineForm extends BasePage {
         wait.until(
             ExpectedConditions.visibilityOfAllElements(
                 formTitle,
-                shareButton
+                formNameTextArea
             )
         );
 
@@ -69,12 +73,26 @@ public class ComputeEngineForm extends BasePage {
 
         wait.until(
             ExpectedConditions.visibilityOfAllElements(
-                formTitle,
-                shareButton
+                formTitle
             )
         );
 
         Log.info("Compute Engine Form initialized with url: " + url);
+    }
+
+    public void setFormName(String name) {
+        wait.until(
+            ExpectedConditions.visibilityOf(formNameTextArea)
+        );
+
+        ((JavascriptExecutor) driver).executeScript("arguments[0].value='';", formNameTextArea);
+        formNameTextArea.sendKeys(name);
+    }
+
+    public String getFormName() {
+        return wait.until(
+            ExpectedConditions.visibilityOf(formNameTextArea)
+        ).getText();
     }
 
     /**
@@ -82,13 +100,11 @@ public class ComputeEngineForm extends BasePage {
      *
      * @param engine Desired parameters for ComputeEngine
      */
-    public void fillForm(ComputeEngine engine) {
-        setNumberOfInstances(engine.getInstances());
-        selectMachineSeries(engine.getMachineSeries());
-        selectMachineType(engine.getMachineType());
-        enableGpu(engine.getGpuModel(), engine.getGpuCount());
-        selectRegion(engine.getLocation());
-        selectCommitment(engine.getCommitment());
+    public void fillForm(
+        ComputeEngine engine,
+        ComputeEngineConfigurator configurator
+    ) {
+        configurator.configure(this, engine);
     }
 
     /**
@@ -97,7 +113,7 @@ public class ComputeEngineForm extends BasePage {
      * @return String of generated link (different every time)
      */
     public String getShareLink() {
-        shareButton.click();
+        ui.actionsClick(shareButton);
 
         return copyShareLink();
     }
@@ -111,9 +127,7 @@ public class ComputeEngineForm extends BasePage {
     public String copyShareLink() {
         ClipboardUtil.clearClipboard();
 
-        wait.until(
-            ExpectedConditions.elementToBeClickable(copyLinkButton)
-        ).click();
+        ui.actionsClick(copyLinkButton);
 
         wait.until(driver ->
             ClipboardUtil.getClipboardText() != null &&
@@ -134,11 +148,11 @@ public class ComputeEngineForm extends BasePage {
      *
      * @param instances Number of instances to generate
      */
-    private void setNumberOfInstances(int instances) {
+    public void setNumberOfInstances(int instances) {
         Log.info("Setting number of instances to: " + instances);
 
-        WebElement input = find(numberOfInstancesInput);
-        scrollTo(numberOfInstancesInput);
+        WebElement input = ui.find(numberOfInstancesInput);
+        ui.scrollTo(numberOfInstancesInput);
         input.clear();
         input.sendKeys(String.valueOf(instances));
     }
@@ -148,7 +162,7 @@ public class ComputeEngineForm extends BasePage {
      *
      * @param series Machine series (N1, N4, ...)
      */
-    private void selectMachineSeries(String series) {
+    public void selectMachineSeries(String series) {
         Log.info("Setting Machine Series to: " + series);
         selectDropdownOption(machineSeriesSelector, series);
     }
@@ -158,7 +172,7 @@ public class ComputeEngineForm extends BasePage {
      *
      * @param type Machine type
      */
-    private void selectMachineType(String type) {
+    public void selectMachineType(String type) {
         Log.info("Setting Machine Type to: " + type);
         selectDropdownOption(machineTypeSelector, type);
     }
@@ -169,11 +183,11 @@ public class ComputeEngineForm extends BasePage {
      * @param model GPU model
      * @param count Number of GPUs to add
      */
-    private void enableGpu(String model, int count) {
+    public void enableGpu(String model, int count) {
         Log.info("Enabling GPUs");
 
-        scrollTo(addGPUsToggle);
-        actionsClick(addGPUsToggle);
+        ui.scrollTo(addGPUsToggle);
+        ui.actionsClick(addGPUsToggle);
         wait.until(ExpectedConditions.attributeToBe(addGPUsToggle, "aria-checked", "true"));
 
         wait.until(ExpectedConditions.visibilityOfElementLocated(gpuModelSelector));
@@ -188,7 +202,7 @@ public class ComputeEngineForm extends BasePage {
      *
      * @param region region where instances will be located
      */
-    private void selectRegion(String region) {
+    public void selectRegion(String region) {
         Log.info("Selecting region: '" + region + "'");
         selectDropdownOption(regionSelector, region);
     }
@@ -198,7 +212,7 @@ public class ComputeEngineForm extends BasePage {
      *
      * @param commitment String of commitment plan
      */
-    private void selectCommitment(String commitment) {
+    public void selectCommitment(String commitment) {
         Log.info("Selecting commitment plan: '" + commitment + "'");
         selectDropdownOption(committedUseSelector, commitment);
     }
@@ -210,9 +224,9 @@ public class ComputeEngineForm extends BasePage {
      * @param selector Locator for the selector
      * @param value Displayed text for the desired option
      */
-    private void selectDropdownOption(By selector, String value) {
-        scrollTo(selector);
-        actionsClick(selector);
+    public void selectDropdownOption(By selector, String value) {
+        ui.scrollTo(selector);
+        ui.actionsClick(selector);
 
         wait.until(ExpectedConditions.attributeToBe(selector, "aria-expanded", "true"));
 
@@ -220,8 +234,8 @@ public class ComputeEngineForm extends BasePage {
             "//li[@role='option' and .//span[normalize-space()='" + value + "']]"
         );
 
-        scrollTo(option);
-        actionsClick(option);
+        ui.scrollTo(option);
+        ui.actionsClick(option);
 
         wait.until(ExpectedConditions.attributeToBe(selector, "aria-expanded", "false"));
     }

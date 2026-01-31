@@ -4,6 +4,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import utils.ClipboardUtil;
+import services.UiActions;
 
 /**
  * Page object representing the email generation page.
@@ -51,8 +52,8 @@ public class EmailGeneratorPage extends BasePage{
 
         By copyToClipboardButton =
             By.id("cprnd");
-        scrollTo(copyToClipboardButton);
-        actionsClick(copyToClipboardButton);
+        ui.scrollTo(copyToClipboardButton);
+        ui.actionsClick(copyToClipboardButton);
 
         wait.until(driver ->
             ClipboardUtil.getClipboardText() != null &&
@@ -71,7 +72,7 @@ public class EmailGeneratorPage extends BasePage{
         By goToInboxButton =
             By.xpath("//button[.//span[normalize-space()='Check Inbox']]");
 
-        actionsClick(goToInboxButton);
+        ui.actionsClick(goToInboxButton);
 
         return new EmailInboxPage(generatedEmail);
     }

@@ -1,53 +1,54 @@
-import config.ConfigReader;
-import driver.DriverFactory;
+package tests;
+
+import context.TestSession;
+import services.ConfigReader;
 import driver.DriverManager;
-import listeners.TestListener;
 import org.openqa.selenium.WebDriver;
 import org.testng.Assert;
 import org.testng.annotations.*;
-import pages.BasePage;
 import utils.ClipboardUtil;
+import context.TestContext;
+import utils.Log;
 
 /**
  * Base Taste class to initialize and close WebDriver for all tests
  */
 // NOTE: Uncomment this line to implement screenshot listener
-@Listeners(TestListener.class)
+// @Listeners(TestListener.class)
 public class BaseTest {
-    private final String url;
+    protected TestContext context;
 
     /**
-     * Generate test using config files directly
-     */
-    public BaseTest() {
-        this.url = ConfigReader.get("base.url");
-    }
-
-    /**
-     * Generate test with custom url
+     * Overridable method to get the url to use in the test
      *
-     * @param url String of valid url
+     * @return String of current url to use(can be overridden)
      */
-    public BaseTest(String url) {
-        this.url = url;
+    protected String getBaseUrl() {
+        return ConfigReader.get("base.url");
     }
 
     /**
      * Create a {@link WebDriver}, clear clipboard and open page url.
+     * It creates a single instance of WebDriver with DriverFactory
+     * and calls it with DriverManager (Singleton pattern)
      *
      * @param browser String representation of browser to create WebDriver
      */
     @Parameters("browser")
     @BeforeMethod(alwaysRun = true)
     public void setup(String browser) {
-        WebDriver driver = DriverFactory.createDriver(browser);
-        DriverManager.setDriver(driver);
-        driver.manage().window().maximize();
+        TestSession session = TestSession.getInstance();
 
-        // To ensure we don't have any previous content on Clipboard, we clear it before using it
+        Log.info("Starting test in env: " + session.getEnvironment());
+        Log.info("Session started at: " + session.getStartTime());
+
+        DriverManager.setDriver(browser);
+        DriverManager.getDriver().manage().window().maximize();
+
         ClipboardUtil.clearClipboard();
 
-        driver.get(url);
+        context = new TestContext(getBaseUrl());
+        context.open();
     }
 
     /**

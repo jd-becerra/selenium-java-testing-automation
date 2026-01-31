@@ -7,8 +7,8 @@
             </run>
         </groups>
         <classes>
-            <class name="EmailTest"/>
-            <class name="PricingCalculatorTest"/>
+            <class name="tests.EmailTest"/>
+            <class name="tests.PricingCalculatorTest"/>
         </classes>
     </test>
 </suite>

@@ -3,7 +3,7 @@
 ## Overview
 This project provides a **Selenium + TestNG automation framework** for testing Google Cloud's Pricing Calculator and disposable email functionality. It supports automated generation of compute engine estimates, sharing via temporary email, and verification of the estimate consistency.
 
-The framework is modular, with clearly defined **page objects**, **models**, **utils**, **drivers**, and **data providers** for scalable test automation.
+The framework is modular, with clearly defined **page objects**, **models**, **utils**, **drivers**, and **data providers** for scalable tests automation.
 
 ---
 
@@ -100,15 +100,15 @@ Responsibilities:
 
 ## Test Suites
 
-### PricingCalculatorTest
+### tests.PricingCalculatorTest
 - Verifies accessibility of the pricing calculator
 
-### EmailTest
+### tests.EmailTest
 - Verifies:
 - Disposable email generation
 - Inbox accessibility
 
-### GenerateEstimateAndShareTest
+### tests.GenerateEstimateAndShareTest
 - End-to-end flow:
 1. Generate a pricing estimate
 2. Share the estimate via email

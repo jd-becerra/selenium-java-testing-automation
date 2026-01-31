@@ -1,16 +1,27 @@
-<Appenders>
-    <Console name="Console" target="SYSTEM_OUT">
-        <PatternLayout pattern="%d{HH:mm:ss} [%level] %c{1} - %msg%n"/>
-    </Console>
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
 
-    <RollingFile name="FileLogger"
-                 fileName="logs/test.log"
-                 filePattern="logs/test-%d{yyyy-MM-dd}.log">
-        <PatternLayout>
-            <pattern>%d [%level] %c - %msg%n</pattern>
-        </PatternLayout>
-        <Policies>
-            <TimeBasedTriggeringPolicy/>
-        </Policies>
-    </RollingFile>
-</Appenders>
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{HH:mm:ss} [%level] %c{1} - %msg%n"/>
+        </Console>
+
+        <RollingFile name="FileLogger"
+                     fileName="logs/tests.log"
+                     filePattern="logs/tests-%d{yyyy-MM-dd}.log">
+            <PatternLayout pattern="%d [%level] %c - %msg%n"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+            </Policies>
+        </RollingFile>
+    </Appenders>
+
+    <Loggers>
+        <!-- Root logger -->
+        <Root level="info">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="FileLogger"/>
+        </Root>
+    </Loggers>
+
+</Configuration>

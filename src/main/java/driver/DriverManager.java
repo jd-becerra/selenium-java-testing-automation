@@ -1,6 +1,7 @@
 package driver;
 
 import org.openqa.selenium.WebDriver;
+import utils.Log;
 
 /**
  * Utility class responsible for managing the lifecycle of a
@@ -13,34 +14,36 @@ public class DriverManager {
     private static WebDriver driver;
 
     /**
+     * Private constructor to prevent instantiation
+     */
+    private DriverManager() {}
+
+    /**
      * Retrieves the currently active WebDriver instance.
      *
      * @return The active WebDriver instance, or null if none is set
      */
-    public static WebDriver getDriver() {
+    public static synchronized WebDriver getDriver() {
         return driver;
     }
 
+    public static void setDriver(String browser) {
+        if (driver != null)
+            return;
 
-    /**
-     * Sets the active WebDriver instance.
-     *
-     * @param newDriver WebDriver instance to be managed
-     */
-    public static void setDriver(WebDriver newDriver) {
-        driver = newDriver;
+        Log.info("Setting driver to: " + browser);
+        driver = DriverFactory.createDriver(browser);
     }
 
     /**
      * Quits the active WebDriver instance and clears the reference.
-     * If no WebDriver is currently set, the method exits without action.
      */
     public static void quitDriver() {
-        if (getDriver() == null)
-            return;
-
-        getDriver().quit();
-        setDriver(null);
+        Log.info("Clearing instance of WebDriver");
+        if (driver != null) {
+            driver.quit();
+            driver = null;
+        }
     }
 
 }
