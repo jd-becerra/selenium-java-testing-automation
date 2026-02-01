@@ -4,7 +4,6 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import utils.ClipboardUtil;
-import services.UiActions;
 
 /**
  * Page object representing the email generation page.

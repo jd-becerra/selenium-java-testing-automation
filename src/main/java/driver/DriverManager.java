@@ -4,7 +4,7 @@ import org.openqa.selenium.WebDriver;
 import utils.Log;
 
 /**
- * Utility class responsible for managing the lifecycle of a
+ * Class responsible for managing the lifecycle of a
  * WebDriver instance within the application.
  *
  * This class provides centralized access to a single WebDriver

@@ -6,6 +6,14 @@ import pages.EmailHomePage;
 import pages.EmailInboxPage;
 import pages.EmailPageFactory;
 
+/**
+ * Facade providing a simplified interface for temporary email workflows
+ * (hides complexity from the client).
+ *
+ * This class coordinates page objects to create inboxes,
+ * generate email addresses, send emails, and retrieve messages
+ * without exposing underlying navigation details.
+ */
 public class EmailFacade {
 
     /**

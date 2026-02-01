@@ -10,8 +10,16 @@ import pages.BasePage;
 import services.ComputeEngineConfigurator;
 import utils.ClipboardUtil;
 import utils.Log;
-import services.UiActions;
 
+/**
+ * This class represents the web component for
+ * the Compute Engine Form, which allows to set parameters
+ * for a {@link ComputeEngine} and get an estimated price
+ * based on the selected options.
+ *
+ * It works with multiple dynamic components, which are
+ * represented with {@link By} locators.
+ */
 public class ComputeEngineForm extends BasePage {
     // Locators
     @FindBy(xpath ="//h1[@aria-label='Selected product title' and text()='Compute Engine']" )

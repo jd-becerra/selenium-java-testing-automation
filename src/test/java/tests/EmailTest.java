@@ -47,26 +47,45 @@ public class EmailTest extends BaseTest{
         groups = {"smoke"}
     )
     public void verifyEmailInboxIsAccessible() {
+        Log.info("===== TEST STARTED: Verify Email Inbox is Accessible =====");
+        Log.info("Opening temporary email service...");
+
+        // Generate inbox
         Log.info("Generating inbox page...");
-        EmailInboxPage inboxPage = new EmailFacade()
-            .createInbox();
+        EmailInboxPage inboxPage = new EmailFacade().createInbox();
+        Log.info("Inbox page opened successfully");
+
         String emailAddress = inboxPage.getEmailAddress();
         Log.info("Generated email address: " + emailAddress);
         assertValidEmail(emailAddress);
 
+        // Send email
         String emailBody = "Body test";
-        Log.info("Sending email body: " + emailBody);
+        Log.info("Sending test email to self");
+        Log.info("Email subject: Subject Test");
+        Log.info("Email body: " + emailBody);
+
         inboxPage.sendEmail(
             new Email(
                 emailAddress,
-            "Subject Test",
+                "Subject Test",
                 emailBody
             )
         );
+        Log.info("Email sent successfully");
+
+        // Receive and verify email
+        Log.info("Retrieving most recent email...");
+        String receivedBody = inboxPage.getMostRecentEmail().getBody();
+        Log.info("Received email body: " + receivedBody);
 
         Assert.assertEquals(
-            inboxPage.getMostRecentEmail().getBody(),
-            emailBody
+            receivedBody,
+            emailBody,
+            "Received email body should match the sent content"
         );
+
+        Log.info("Email inbox functionality verified successfully");
+        Log.info("===== TEST COMPLETED SUCCESSFULLY =====");
     }
 }

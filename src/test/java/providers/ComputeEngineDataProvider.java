@@ -3,6 +3,10 @@ package providers;
 import model.ComputeEngine;
 import org.testng.annotations.DataProvider;
 
+
+/**
+ * Provides test data for ComputeEngine configurations to be used with TestNG.
+ */
 public class ComputeEngineDataProvider {
     @DataProvider(name = "n1Standard8")
     public static Object[][] n1Standard8() {

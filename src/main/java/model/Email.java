@@ -36,6 +36,7 @@ public class Email {
         this.body = body;
     }
 
+    // Getters
     public String getTo() { return to; }
     public String getSubject() { return subject; }
     public String getBody() { return body; }

@@ -30,7 +30,12 @@ public class BaseTest {
     /**
      * Create a {@link WebDriver}, clear clipboard and open page url.
      * It creates a single instance of WebDriver with DriverFactory
-     * and calls it with DriverManager (Singleton pattern)
+     * and calls it with DriverManager.
+     *
+     * We also log the information of the current session by
+     * using a {@link TestSession} Singleton, and set
+     * the context for the test (if overridden, it will
+     * use a different url from its default setting).
      *
      * @param browser String representation of browser to create WebDriver
      */

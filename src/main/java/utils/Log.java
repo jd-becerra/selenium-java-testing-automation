@@ -37,4 +37,13 @@ public class Log {
     public static void error(String msg) {
         logger.error(msg);
     }
+
+    /**
+     * Logs an warn message.
+     *
+     * @param msg Message to log
+     */
+    public static void warn(String msg) {
+        logger.warn(msg);
+    }
 }

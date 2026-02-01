@@ -7,10 +7,22 @@ import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
+/**
+ * Utility class providing common UI interaction helpers.
+ *
+ * This class wraps WebDriver actions and explicit waits
+ * to simplify reliable element interaction and scrolling.
+ */
 public class UiActions {
     private final WebDriver driver;
     private final WebDriverWait wait;
 
+    /**
+     * Creates a new UI actions helper.
+     *
+     * @param driver WebDriver instance used for browser interactions
+     * @param wait   WebDriverWait instance used for explicit waits
+     */
     public UiActions(WebDriver driver, WebDriverWait wait) {
         this.driver = driver;
         this.wait = wait;
