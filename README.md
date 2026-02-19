@@ -18,11 +18,80 @@ The framework is modular, with clearly defined **page objects**, **models**, **u
 
 ---
 
-## Configure environment properties
+## Software Design & Architecture Patterns
 
-- Config files are located in src/main/resources/config/
-- Default environment is dev, can be changed via system property -Denv=<environment>
+This project was deliberately refactored to apply **object-oriented design principles and proven design patterns**, improving maintainability, extensibility, and test isolation. Below is a summary of the key patterns used and the problems they solve.
 
+### Factory Pattern
+
+**Used in:** `DriverFactory`, `EmailPageFactory`
+
+**Purpose:** Decouple object creation from usage.
+
+* Centralizes WebDriver instantiation logic, separating browser creation from lifecycle management.
+* Simplifies creation of complex page objects related to email functionality.
+* Makes the framework easier to extend (e.g., adding new browsers or new email pages) without modifying client code.
+
+
+### Decorator Pattern
+
+**Used in:** `ComputeEngineConfigurator` and its decorators
+
+**Purpose:** Extend behavior without modifying existing code (Open/Closed Principle).
+
+* Optional compute engine features (GPU, commitment) are implemented as decorators.
+* New configuration options can be added by creating new decorators rather than changing core logic.
+* Avoids large conditional blocks and feature-specific branching.
+
+### Facade Pattern
+
+**Used in:** `EmailFacade`
+
+**Purpose:** Provide a simplified interface to complex subsystems.
+
+* Encapsulates coordination between multiple email-related page objects.
+* Test code interacts with a single, high-level API instead of orchestrating multiple pages.
+* Reduces coupling and improves readability of test scenarios.
+
+
+### Context Pattern
+
+**Used in:** `TestContext`
+
+**Purpose:** Encapsulate environment and execution context.
+
+* Centralizes access to shared test state such as base URLs and WebDriver instances.
+* Keeps test classes focused purely on test logic rather than setup and configuration.
+* Improves consistency across tests and environments.
+
+### Singleton Pattern
+
+**Used in:** `TestSession`
+
+**Purpose:** Ensure a single shared instance for global session data.
+
+* Provides a single source of truth for session-level metadata (environment, execution time).
+* Prevents duplication and inconsistent state across tests.
+
+### Transformer Pattern (TestNG)
+
+**Used in:** `RetryTransformer`
+
+**Purpose:** Apply cross-cutting behavior dynamically.
+
+* Automatically attaches retry logic to tests without modifying individual test classes.
+* Standardizes retry behavior across the entire test suite.
+* Keeps retry concerns separate from test logic.
+
+### Dependency Inversion & Single Responsibility Principles
+
+**Applied across the framework**
+
+* UI interaction logic extracted into `UiActions`, decoupling pages from low-level actions.
+* Page objects depend on abstractions rather than concrete implementations.
+* Each class has a clearly defined responsibility.
+
+---
 # Utilities
 
 ## BrowserUtil
